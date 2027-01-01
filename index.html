@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>달그락 오토마타 — 나무 조각을 깎아 인형을 춤추게 하는 퍼즐</title>
+<meta name="description" content="나무 원판을 깎아 캠을 만들고 손잡이를 돌리면 인형이 춤을 추는 무료 웹 퍼즐입니다. 아홉 개의 고장 난 장난감을 고치고, 내 인형극을 되풀이 그림으로 저장하세요. 설치와 API 키 없이 PC와 휴대폰에서 됩니다.">
+<link rel="canonical" href="https://djai32521.github.io/Cam_Automata/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="달그락 오토마타">
+<meta property="og:description" content="나무 조각을 깎으면 인형이 춤을 춥니다.">
+<meta property="og:url" content="https://djai32521.github.io/Cam_Automata/">
+<meta property="og:image" content="https://djai32521.github.io/Cam_Automata/og.png">
+<meta name="theme-color" content="#2f62dd">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f62dd'/><path d='M16 4c7 0 12 5 12 12 0 6-4 9-9 9-4 0-5-3-8-3-4 0-6-3-6-7C5 8 10 4 16 4z' fill='%23d4935a'/><circle cx='16' cy='15' r='4.5' fill='%23ee4d35'/><circle cx='16' cy='15' r='1.5' fill='%23fff9ec'/></svg>">
+<link rel="stylesheet" href="font/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="home">
+<main id="stage">
+  <header id="top"><button id="bHome" class="tab" data-i="home"></button><nav><button id="bMine" class="tab" data-i="mine"></button><button id="bRule" class="tab" data-i="rules"></button><button id="bOpt" class="tab" data-i="opts"></button></nav></header>
+  <section id="homeHead"><h1 data-i="name"></h1><p id="sub" data-i="sub"></p></section>
+  <div id="view"><canvas id="scene" tabindex="0" role="application"></canvas><div id="spots"></div></div>
+  <section id="homeFoot"><div class="row"><button id="hGo" class="main"></button><button id="hMine" data-i="mine"></button><button id="hRule" data-i="rules"></button><button id="hOpt" data-i="opts"></button></div><p id="count"></p><p class="origin"><span data-i="origin"></span> <a href="https://aistudio.google.com/apps/bundled/bananimate?showPreview=true&amp;showAssistant=true&amp;fullscreenApplet=minimal" target="_blank" rel="noopener">Bananimate</a> <span data-i="origin2"></span></p></section>
+  <aside id="note"><h2 id="nName"></h2><p id="nText"></p></aside>
+  <div id="strip"><canvas id="ribbon" role="img"></canvas></div>
+  <section id="work"><div id="slots" role="radiogroup"></div><div id="benchBox"><canvas id="bench" tabindex="0" role="application"></canvas></div><div id="tray"></div><div id="tools"></div></section>
+  <p id="say" role="status" aria-live="polite"></p>
+  <div id="acts"><button id="bHint"></button><button id="bUndo" data-i="undo"></button><button id="bReset" data-i="reset"></button><button id="bDress" data-i="dress"></button><button id="bStory" data-i="story"></button><button id="bTurn"></button><button id="bGo" class="main"></button><button id="bSave" class="main" data-i="save"></button></div>
+</main>
+<section class="how"><div><h2 data-i="rules"></h2><ol><li data-i="r1"></li><li data-i="r2"></li><li data-i="r3"></li><li data-i="r4"></li><li data-i="r5"></li><li data-i="r6"></li></ol></div><div><h2 data-i="keysT"></h2><p data-i="keys"></p><p data-i="r7"></p></div></section>
+<footer><p class="origin"><span data-i="origin"></span> <a href="https://aistudio.google.com/apps/bundled/bananimate?showPreview=true&amp;showAssistant=true&amp;fullscreenApplet=minimal" target="_blank" rel="noopener">Bananimate</a> <span data-i="origin2"></span></p><p><span data-i="foot"></span> <a href="https://github.com/djai32521/Cam_Automata" target="_blank" rel="noopener">GitHub</a></p></footer>
+<dialog id="dRule"><h2 data-i="rules"></h2><ol><li data-i="r1"></li><li data-i="r2"></li><li data-i="r3"></li><li data-i="r4"></li><li data-i="r5"></li><li data-i="r6"></li></ol><p data-i="r7"></p><h3 data-i="keysT"></h3><p data-i="keys"></p><form method="dialog" class="row"><button class="main" data-i="close"></button></form></dialog>
+<dialog id="dOpt"><h2 data-i="opts"></h2><label class="in"><span data-i="setVol"></span><input id="oVol" type="range" min="0" max="1" step="0.05"></label><div class="row"><button id="oSnd"></button><button id="oCalm"></button><button id="oLang" data-i="lang"></button><button id="oWipe" data-i="wipe"></button></div><h3 data-i="key"></h3><p data-i="keyD"></p><label class="in"><span>API Key</span><input id="oKey" type="password" autocomplete="off"></label><label class="in"><span data-i="model"></span><select id="oSel"><option value="gemini-4-neon" data-i="mNeon"></option><option value="gemini-4-carbon" data-i="mCarbon"></option><option value="gemini-helium" data-i="mHelium"></option><option value="custom" data-i="mCustom"></option></select></label><input id="oMod" placeholder="gemini-…" aria-label="model" hidden><p id="oMsg" role="status"></p><form method="dialog" class="row"><button id="oSave" type="button" data-i="saveK"></button><button class="main" data-i="close"></button></form></dialog>
+<dialog id="dWipe"><p data-i="wipeQ"></p><form method="dialog" class="row"><button value="no" class="main" data-i="no"></button><button value="yes" data-i="yes"></button></form></dialog>
+<dialog id="dDress"><h2 data-i="dress"></h2><h3 data-i="dressD"></h3><p id="dShape"></p><div id="shapes" class="chips"></div><h3 data-i="ear"></h3><div id="ears" class="chips"></div><h3 data-i="col"></h3><div id="cols" class="chips"></div><h3 data-i="bg"></h3><div id="bgs" class="chips"></div><label class="in"><span data-i="title"></span><input id="mName" maxlength="12"></label><form method="dialog" class="row"><button class="main" data-i="close"></button></form></dialog>
+<dialog id="dStory"><h2 data-i="storyT"></h2><p data-i="storyD"></p><label class="in"><input id="sIn" maxlength="40" aria-label="word"></label><div class="row"><button id="sAsk" data-i="ask"></button><button id="sEx" data-i="ex"></button></div><div id="sOut" role="status"></div><form method="dialog" class="row"><button id="sPut" type="button" class="main" data-i="put" hidden></button><button data-i="close"></button></form></dialog>
+<dialog id="dSave"><h2 data-i="saveT"></h2><p data-i="saveD"></p><div class="row"><button id="vGif" class="main" data-i="gif"></button><button id="vPng" data-i="png"></button></div><p id="vMsg" role="status"></p><form method="dialog" class="row"><button data-i="close"></button></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* sound.js — 나무 부딪는 소리. 때와 세기는 캠 모양(cam.js의 knocks)에서 나온다. 모두 합성이고 작게 시작하며, 소리로만 알 수 있는 것은 없다 */
+import { S } from "./gem.js"; let ac = null, out = null;
+export function wake() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); const c = ac.createDynamicsCompressor(); c.threshold.value = -20; c.ratio.value = 6; out = ac.createGain(); out.gain.value = 0; out.connect(c).connect(ac.destination); level(); } if (ac.state === "suspended") ac.resume().catch(() => {}); }
+export const level = () => { if (out) out.gain.setTargetAtTime(S.mute ? 0 : S.vol, ac.currentTime, 0.08); }; const ready = () => ac && !S.mute && ac.state === "running";
+const noise = (a) => { if (!a._n) { const b = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); let s = 17; for (let i = 0; i < d.length; i++) { s = (s * 48271) % 2147483647; d[i] = s / 1073741823.5 - 1; } a._n = b; } return a._n; };
+export function tone(a, to, t, f, d, g, type = "sine", f1) { const o = a.createOscillator(), e = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + d); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(e).connect(to); o.start(t); o.stop(t + d + 0.03); }
+export function hiss(a, to, t, f, q, d, g, f1) { const s = a.createBufferSource(), e = a.createGain(), l = a.createBiquadFilter(); s.buffer = noise(a); s.loop = true; l.type = "bandpass"; l.Q.value = q; l.frequency.setValueAtTime(f, t); if (f1) l.frequency.exponentialRampToValueAtTime(f1, t + d); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + Math.min(0.03, d / 3)); e.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(l).connect(e).connect(to); s.start(t, (t * 0.37) % 0.9); s.stop(t + d + 0.03); }
+/** 영상의 배경 소리도 아래 것들을 쓴다. k = 세기 0~1, j = 몇 번째 막대인가 */
+export const V = {
+  knock: (a, o, t, k = 0.5, j = 0) => { const f = [430, 520, 640, 760][j % 4]; tone(a, o, t, f, 0.075, 0.07 + 0.2 * k, "sine", f * 0.82); tone(a, o, t, f * 2.74, 0.045, 0.03 + 0.1 * k, "sine"); hiss(a, o, t, 1900, 0.8, 0.02, 0.05 + 0.16 * k); }, // 나무와 바퀴가 부딪는 딱
+  tick: (a, o, t, k = 0.4) => { tone(a, o, t, 900, 0.03, 0.05 * k + 0.02, "sine", 700); hiss(a, o, t, 2600, 1.4, 0.015, 0.05 * k + 0.02); }, // 톱니
+  file: (a, o, t, k = 1) => hiss(a, o, t, 2300 + 500 * k, 0.9, 0.07, 0.07), // 사각
+  dab: (a, o, t) => { tone(a, o, t, 190, 0.08, 0.1, "sine", 130); hiss(a, o, t, 600, 0.8, 0.05, 0.06); }, // 반죽
+  bell: (a, o, t, k = 1) => { for (const [m, g] of [[1, 0.1], [2.4, 0.05], [4.1, 0.02]]) tone(a, o, t, 1180 * m, 0.9 / m + 0.15, g * k); }, // 땡
+  peck: (a, o, t) => { V.knock(a, o, t, 1, 2); tone(a, o, t, 980, 0.05, 0.14, "triangle", 760); },
+  bar: (a, o, t, m, g = 0.1) => { const f = 440 * 2 ** ((m - 69) / 12); tone(a, o, t, f, 0.45, g, "sine"); tone(a, o, t, f * 3.93, 0.09, g * 0.45, "sine"); hiss(a, o, t, 3000, 1, 0.012, g * 0.5); }, // 나무 실로폰
+  win: (a, o, t) => [67, 71, 74, 79, 83].forEach((m, i) => V.bar(a, o, t + i * 0.1, m, 0.12)), nope: (a, o, t) => [62, 58].forEach((m, i) => V.bar(a, o, t + i * 0.16, m, 0.1)), put: (a, o, t) => V.knock(a, o, t, 0.5, 1) };
+const at = (f, ...x) => ready() && f(ac, out, ac.currentTime + 0.01, ...x); let last = 0;
+export const knock = (k, j, id) => at(id === "clap" && j === 2 && k > 0.5 ? V.bell : id === "pecker" && k > 0.5 ? V.peck : V.knock, id === "clap" && j === 2 && k > 0.5 ? 0.9 : k, j), tick = () => at(V.tick), file = () => { if (ready() && ac.currentTime - last > 0.06) { last = ac.currentTime; V.file(ac, out, last + 0.005, (last * 7) % 1); } }, dab = () => { if (ready() && ac.currentTime - last > 0.1) { last = ac.currentTime; V.dab(ac, out, last + 0.005); } }, win = () => at(V.win), nope = () => at(V.nope), drop = () => at(V.put);
